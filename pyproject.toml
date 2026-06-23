@@ -15,12 +15,14 @@ members = [
     "feature-service",
     "algorithm-zoo",
     "training-service",
+    "tuning-service",
+    "experiment-service",
 ]
 
 [tool.ruff]
 target-version = "py311"
 line-length = 100
-src = ["platform-common", "admin-service", "gateway", "data-service", "feature-service", "algorithm-zoo", "training-service"]
+src = ["platform-common", "admin-service", "gateway", "data-service", "feature-service", "algorithm-zoo", "training-service", "tuning-service", "experiment-service"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "UP", "B", "SIM"]
@@ -40,6 +42,8 @@ testpaths = [
     "feature-service/tests",
     "algorithm-zoo/tests",
     "training-service/tests",
+    "tuning-service/tests",
+    "experiment-service/tests",
 ]
 filterwarnings = [
     "ignore::DeprecationWarning",

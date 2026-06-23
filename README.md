@@ -1,6 +1,6 @@
 # MLOps Platform — 企业级机器学习与神经网络算法综合平台
 
-[![Phase](https://img.shields.io/badge/phase-4%20training%20engine-green)](docs/phase-4/validation.md)
+[![Phase](https://img.shields.io/badge/phase-5%20tuning%20%26%20experiments-green)](docs/phase-5/validation.md)
 [![Python](https://img.shields.io/badge/python-3.11+-blue)](docs/phase-1/tech-stack.md)
 
 覆盖数据管理、特征工程、模型训练、超参优化、实验跟踪、模型注册、在线推理、监控运维全生命周期的 MLOps 平台。
@@ -12,8 +12,8 @@
 | 1 | 架构设计 + 目录结构 + ER 设计 | ✅ 完成 |
 | 2 | 基础框架（common、鉴权、DB、网关） | ✅ 完成 |
 | **3** | 数据集管理 + 特征工程 | ✅ 完成 |
-| **4** | 算法库 + 训练引擎 | ✅ 当前 |
-| 5 | 超参优化 + 实验跟踪 | 待开始 |
+| **4** | 算法库 + 训练引擎 | ✅ 完成 |
+| **5** | 超参优化 + 实验跟踪 | ✅ 当前 |
 | 6 | 模型注册 + 在线推理 | 待开始 |
 | 7 | 模型监控 | 待开始 |
 | 8 | Admin + 网关（全 REST） | 待开始 |
@@ -26,7 +26,7 @@
 ```bash
 docker compose up -d --build
 ./scripts/migrate-all.sh
-./scripts/verify-phase-4.sh
+./scripts/verify-phase-5.sh
 ```
 
 ## 服务端口
@@ -37,6 +37,8 @@ docker compose up -d --build
 | data-service | 8001 |
 | feature-service | 8002 |
 | training-service | 8003 |
+| tuning-service | 8004 |
+| experiment-service | 8005 |
 | admin-service | 8009 |
 | MinIO | 9000 |
 
@@ -87,6 +89,7 @@ curl -X POST http://localhost:8000/api/v1/datasets \
 - [阶段 2 验证](docs/phase-2/validation.md)
 - [阶段 3 验证](docs/phase-3/validation.md)
 - [阶段 4 验证](docs/phase-4/validation.md)
+- [阶段 5 验证](docs/phase-5/validation.md)
 
 ## License
 

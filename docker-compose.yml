@@ -191,6 +191,90 @@ services:
       training-service:
         condition: service_healthy
 
+  tuning-service:
+    build:
+      context: .
+      dockerfile: tuning-service/Dockerfile
+    container_name: mlops-tuning-service
+    environment:
+      DATABASE_URL: postgresql+asyncpg://mlops:mlops@postgres:5432/mlops
+      JWT_SECRET_KEY: dev-secret-key-change-in-production-32chars
+      CELERY_BROKER_URL: redis://redis:6379/3
+      CELERY_RESULT_BACKEND: redis://redis:6379/4
+      DATA_SERVICE_URL: http://data-service:8001
+      EXPERIMENT_SERVICE_URL: http://experiment-service:8005
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+      MINIO_DATASET_BUCKET: mlops-datasets
+      MINIO_SECURE: "false"
+      LOG_LEVEL: INFO
+    ports:
+      - "8004:8004"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      data-service:
+        condition: service_healthy
+      experiment-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8004/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  tuning-worker:
+    build:
+      context: .
+      dockerfile: tuning-service/Dockerfile
+    container_name: mlops-tuning-worker
+    command: celery -A tuning_service.workers.celery_app worker --loglevel=info --concurrency=1
+    environment:
+      DATABASE_URL: postgresql+asyncpg://mlops:mlops@postgres:5432/mlops
+      CELERY_BROKER_URL: redis://redis:6379/3
+      CELERY_RESULT_BACKEND: redis://redis:6379/4
+      DATA_SERVICE_URL: http://data-service:8001
+      EXPERIMENT_SERVICE_URL: http://experiment-service:8005
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+      MINIO_DATASET_BUCKET: mlops-datasets
+      MINIO_SECURE: "false"
+      LOG_LEVEL: INFO
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      tuning-service:
+        condition: service_healthy
+
+  experiment-service:
+    build:
+      context: .
+      dockerfile: experiment-service/Dockerfile
+    container_name: mlops-experiment-service
+    environment:
+      DATABASE_URL: postgresql+asyncpg://mlops:mlops@postgres:5432/mlops
+      JWT_SECRET_KEY: dev-secret-key-change-in-production-32chars
+      MLFLOW_TRACKING_URI: file:///data/mlflow
+      LOG_LEVEL: INFO
+    ports:
+      - "8005:8005"
+    volumes:
+      - mlflow_data:/data/mlflow
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8005/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   gateway:
     build:
       context: .
@@ -203,6 +287,8 @@ services:
       DATA_SERVICE_URL: http://data-service:8001
       FEATURE_SERVICE_URL: http://feature-service:8002
       TRAINING_SERVICE_URL: http://training-service:8003
+      TUNING_SERVICE_URL: http://tuning-service:8004
+      EXPERIMENT_SERVICE_URL: http://experiment-service:8005
       LOG_LEVEL: INFO
     ports:
       - "8000:8000"
@@ -215,6 +301,10 @@ services:
         condition: service_healthy
       training-service:
         condition: service_healthy
+      tuning-service:
+        condition: service_healthy
+      experiment-service:
+        condition: service_healthy
       redis:
         condition: service_healthy
     healthcheck:
@@ -226,3 +316,4 @@ services:
 volumes:
   postgres_data:
   minio_data:
+  mlflow_data:

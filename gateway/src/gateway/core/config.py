@@ -18,6 +18,8 @@ class GatewaySettings(BaseAppSettings):
     data_service_url: str = Field(default="http://localhost:8001")
     feature_service_url: str = Field(default="http://localhost:8002")
     training_service_url: str = Field(default="http://localhost:8003")
+    tuning_service_url: str = Field(default="http://localhost:8004")
+    experiment_service_url: str = Field(default="http://localhost:8005")
     rate_limit_requests: int = Field(default=100, description="Requests per minute per user")
     rate_limit_window_seconds: int = 60
 

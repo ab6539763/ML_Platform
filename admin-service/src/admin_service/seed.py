@@ -22,6 +22,11 @@ DEFAULT_PERMISSIONS = [
     ("training:read", "查看训练任务", "training", "read"),
     ("training:write", "创建训练任务", "training", "write"),
     ("training:manage", "管理训练任务", "training", "manage"),
+    ("tuning:read", "查看超参调优", "tuning", "read"),
+    ("tuning:write", "创建超参调优", "tuning", "write"),
+    ("tuning:manage", "管理超参调优", "tuning", "manage"),
+    ("experiment:read", "查看实验", "experiment", "read"),
+    ("experiment:write", "管理实验", "experiment", "write"),
     ("model:read", "查看模型", "model", "read"),
     ("model:write", "注册模型", "model", "write"),
     ("model:deploy", "部署模型", "model", "deploy"),
@@ -39,6 +44,8 @@ DEFAULT_ROLES = {
         "permissions": [
             "dataset:read", "dataset:write",
             "training:read", "training:write", "training:manage",
+            "tuning:read", "tuning:write", "tuning:manage",
+            "experiment:read", "experiment:write",
             "model:read", "model:write", "model:deploy",
             "deploy:read", "deploy:write", "monitor:read",
         ],
@@ -48,13 +55,16 @@ DEFAULT_ROLES = {
         "permissions": [
             "dataset:read", "dataset:write",
             "training:read", "training:write",
+            "tuning:read", "tuning:write",
+            "experiment:read", "experiment:write",
             "model:read", "monitor:read",
         ],
     },
     "viewer": {
         "description": "只读用户",
         "permissions": [
-            "dataset:read", "training:read", "model:read",
+            "dataset:read", "training:read", "tuning:read",
+            "experiment:read", "model:read",
             "deploy:read", "monitor:read",
         ],
     },
