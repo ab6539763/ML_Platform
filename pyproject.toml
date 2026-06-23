@@ -1,0 +1,47 @@
+[project]
+name = "mlops-platform"
+version = "0.2.0"
+description = "Enterprise MLOps Platform"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+[tool.uv.workspace]
+members = [
+    "platform-common",
+    "admin-service",
+    "gateway",
+    "data-service",
+    "feature-service",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["platform-common", "admin-service", "gateway", "data-service", "feature-service"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "SIM"]
+ignore = ["B008"]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = [
+    "platform-common/tests",
+    "admin-service/tests",
+    "gateway/tests",
+    "data-service/tests",
+    "feature-service/tests",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+ignore_missing_imports = true
