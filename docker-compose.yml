@@ -68,6 +68,64 @@ services:
       timeout: 5s
       retries: 5
 
+  data-service:
+    build:
+      context: .
+      dockerfile: data-service/Dockerfile
+    container_name: mlops-data-service
+    environment:
+      DATABASE_URL: postgresql+asyncpg://mlops:mlops@postgres:5432/mlops
+      JWT_SECRET_KEY: dev-secret-key-change-in-production-32chars
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+      MINIO_BUCKET: mlops-datasets
+      MINIO_SECURE: "false"
+      LOG_LEVEL: INFO
+    ports:
+      - "8001:8001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  feature-service:
+    build:
+      context: .
+      dockerfile: feature-service/Dockerfile
+    container_name: mlops-feature-service
+    environment:
+      DATABASE_URL: postgresql+asyncpg://mlops:mlops@postgres:5432/mlops
+      JWT_SECRET_KEY: dev-secret-key-change-in-production-32chars
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+      MINIO_BUCKET: mlops-datasets
+      MINIO_PIPELINE_BUCKET: mlops-features
+      MINIO_SECURE: "false"
+      DATA_SERVICE_URL: http://data-service:8001
+      LOG_LEVEL: INFO
+    ports:
+      - "8002:8002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      data-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   gateway:
     build:
       context: .
@@ -77,11 +135,17 @@ services:
       REDIS_URL: redis://redis:6379/0
       JWT_SECRET_KEY: dev-secret-key-change-in-production-32chars
       ADMIN_SERVICE_URL: http://admin-service:8009
+      DATA_SERVICE_URL: http://data-service:8001
+      FEATURE_SERVICE_URL: http://feature-service:8002
       LOG_LEVEL: INFO
     ports:
       - "8000:8000"
     depends_on:
       admin-service:
+        condition: service_healthy
+      data-service:
+        condition: service_healthy
+      feature-service:
         condition: service_healthy
       redis:
         condition: service_healthy

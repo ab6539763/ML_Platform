@@ -20,6 +20,9 @@ class ServiceRouter:
         self._routes: list[tuple[str, str]] = [
             ("/api/v1/auth", settings.admin_service_url),
             ("/api/v1/admin", settings.admin_service_url),
+            ("/api/v1/datasets", settings.data_service_url),
+            ("/api/v1/feature-sets", settings.feature_service_url),
+            ("/api/v1/feature-pipelines", settings.feature_service_url),
         ]
 
     def resolve(self, path: str) -> str | None:

@@ -1,6 +1,6 @@
 # MLOps Platform — 企业级机器学习与神经网络算法综合平台
 
-[![Phase](https://img.shields.io/badge/phase-2%20foundation-green)](docs/phase-2/validation.md)
+[![Phase](https://img.shields.io/badge/phase-3%20data%20%26%20features-green)](docs/phase-3/validation.md)
 [![Python](https://img.shields.io/badge/python-3.11+-blue)](docs/phase-1/tech-stack.md)
 
 覆盖数据管理、特征工程、模型训练、超参优化、实验跟踪、模型注册、在线推理、监控运维全生命周期的 MLOps 平台。
@@ -10,8 +10,8 @@
 | 阶段 | 内容 | 状态 |
 |------|------|------|
 | 1 | 架构设计 + 目录结构 + ER 设计 | ✅ 完成 |
-| **2** | 基础框架（common、鉴权、DB、网关） | ✅ 当前 |
-| 3 | 数据集管理 + 特征工程 | 待开始 |
+| 2 | 基础框架（common、鉴权、DB、网关） | ✅ 完成 |
+| **3** | 数据集管理 + 特征工程 | ✅ 当前 |
 | 4 | 算法库 + 训练引擎 | 待开始 |
 | 5 | 超参优化 + 实验跟踪 | 待开始 |
 | 6 | 模型注册 + 在线推理 | 待开始 |
@@ -23,89 +23,52 @@
 
 ## 快速启动
 
-### Docker Compose
-
 ```bash
 docker compose up -d --build
-curl http://localhost:8000/health
+./scripts/migrate-all.sh
+./scripts/verify-phase-3.sh
 ```
 
-### 本地开发
+## 服务端口
+
+| 服务 | 端口 |
+|------|------|
+| gateway | 8000 |
+| data-service | 8001 |
+| feature-service | 8002 |
+| admin-service | 8009 |
+| MinIO | 9000 |
+
+## E2E 闭环（阶段 3）
 
 ```bash
-# 安装依赖
-pip install -e platform-common -e admin-service -e gateway
-pip install pytest pytest-asyncio httpx alembic email-validator
+# 登录
+TOKEN=$(curl -sf -X POST http://localhost:8000/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"admin123"}' \
+  | python3 -c "import sys,json; print(json.load(sys.stdin)['data']['access_token'])")
 
-# 初始化数据库
-./scripts/init-db.sh
-./scripts/migrate-and-seed.sh
+# 创建数据集并上传 CSV
+curl -X POST http://localhost:8000/api/v1/datasets \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"my-data","format":"csv"}'
 
-# 启动服务
-cd admin-service && PYTHONPATH=src uvicorn admin_service.main:app --port 8009
-cd gateway && PYTHONPATH=src uvicorn gateway.main:app --port 8000
+# 创建特征 Pipeline → fit → transform
+# 详见 docs/phase-3/validation.md
 ```
 
-### 验证
+## 默认账号
 
-```bash
-./scripts/verify-phase-2.sh
-```
-
-### 默认账号
-
-| 用户名 | 密码 | 角色 |
-|--------|------|------|
-| admin | admin123 | 超级管理员 |
-
-## 架构概览
-
-```
-web-ui → gateway:8000 → admin-service:8009 (+ 其他微服务)
-              ↓
-    platform-common + PostgreSQL + Redis + MinIO
-```
-
-## 项目结构
-
-```
-platform-common/      # 公共基础库（返回体、异常、JWT、RBAC、DB）
-admin-service/        # 用户/角色/认证 API
-gateway/              # API 网关（鉴权、限流、路由）
-data-service/         # 数据集管理（阶段 3）
-feature-service/      # 特征工程（阶段 3）
-...
-```
+| 用户名 | 密码 |
+|--------|------|
+| admin | admin123 |
 
 ## 文档
 
-| 文档 | 说明 |
-|------|------|
-| [架构设计](docs/phase-1/architecture.md) | 整体架构 |
-| [数据库 ER](docs/phase-1/database-er.md) | 数据库设计 |
-| [阶段 2 验证](docs/phase-2/validation.md) | 基础框架验证方式 |
-
-## API 示例
-
-```bash
-# 健康检查
-curl http://localhost:8000/health
-
-# 登录
-curl -X POST http://localhost:8000/api/v1/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"admin123"}'
-
-# 获取当前用户
-curl http://localhost:8000/api/v1/auth/me \
-  -H "Authorization: Bearer <TOKEN>"
-```
-
-## 技术栈
-
-- **后端**: FastAPI, SQLAlchemy 2.0, Alembic, Pydantic v2, JWT, Redis
-- **存储**: PostgreSQL, Redis, MinIO
-- **部署**: Docker Compose（开发）
+- [架构设计](docs/phase-1/architecture.md)
+- [阶段 2 验证](docs/phase-2/validation.md)
+- [阶段 3 验证](docs/phase-3/validation.md)
 
 ## License
 

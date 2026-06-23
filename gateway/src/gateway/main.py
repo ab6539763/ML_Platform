@@ -59,7 +59,11 @@ def create_app() -> FastAPI:
         upstream_status: dict[str, str] = {}
 
         async with httpx.AsyncClient(timeout=5.0) as client:
-            for name, url in [("admin-service", settings.admin_service_url)]:
+            for name, url in [
+                ("admin-service", settings.admin_service_url),
+                ("data-service", settings.data_service_url),
+                ("feature-service", settings.feature_service_url),
+            ]:
                 try:
                     resp = await client.get(f"{url}/health")
                     upstream_status[name] = "healthy" if resp.status_code == 200 else "unhealthy"
