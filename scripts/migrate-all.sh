@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 export DATABASE_URL="${DATABASE_URL:-postgresql+asyncpg://mlops:mlops@localhost:5432/mlops}"
 export PATH="${HOME}/.local/bin:${PATH}"
 
-for svc in admin-service data-service feature-service; do
+for svc in admin-service data-service feature-service training-service; do
   echo "Migrating ${svc}..."
   cd "$ROOT/${svc}"
   alembic upgrade head

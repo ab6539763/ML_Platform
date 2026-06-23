@@ -23,6 +23,8 @@ class ServiceRouter:
             ("/api/v1/datasets", settings.data_service_url),
             ("/api/v1/feature-sets", settings.feature_service_url),
             ("/api/v1/feature-pipelines", settings.feature_service_url),
+            ("/api/v1/training", settings.training_service_url),
+            ("/api/v1/algorithms", settings.training_service_url),
         ]
 
     def resolve(self, path: str) -> str | None:

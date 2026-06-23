@@ -126,6 +126,71 @@ services:
       timeout: 5s
       retries: 5
 
+  training-service:
+    build:
+      context: .
+      dockerfile: training-service/Dockerfile
+    container_name: mlops-training-service
+    environment:
+      DATABASE_URL: postgresql+asyncpg://mlops:mlops@postgres:5432/mlops
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET_KEY: dev-secret-key-change-in-production-32chars
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      DATA_SERVICE_URL: http://data-service:8001
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+      MINIO_BUCKET: mlops-models
+      MINIO_DATASET_BUCKET: mlops-datasets
+      MINIO_SECURE: "false"
+      LOG_LEVEL: INFO
+    ports:
+      - "8003:8003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      data-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  training-worker:
+    build:
+      context: .
+      dockerfile: training-service/Dockerfile
+    container_name: mlops-training-worker
+    command: celery -A training_service.workers.celery_app worker --loglevel=info --concurrency=2
+    environment:
+      DATABASE_URL: postgresql+asyncpg://mlops:mlops@postgres:5432/mlops
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      DATA_SERVICE_URL: http://data-service:8001
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+      MINIO_BUCKET: mlops-models
+      MINIO_DATASET_BUCKET: mlops-datasets
+      MINIO_SECURE: "false"
+      LOG_LEVEL: INFO
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      training-service:
+        condition: service_healthy
+
   gateway:
     build:
       context: .
@@ -137,6 +202,7 @@ services:
       ADMIN_SERVICE_URL: http://admin-service:8009
       DATA_SERVICE_URL: http://data-service:8001
       FEATURE_SERVICE_URL: http://feature-service:8002
+      TRAINING_SERVICE_URL: http://training-service:8003
       LOG_LEVEL: INFO
     ports:
       - "8000:8000"
@@ -146,6 +212,8 @@ services:
       data-service:
         condition: service_healthy
       feature-service:
+        condition: service_healthy
+      training-service:
         condition: service_healthy
       redis:
         condition: service_healthy
